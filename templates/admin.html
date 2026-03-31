@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="text-center mb-5">
+    <h1 class="fw-bold">
+        <i class="fas fa-user-shield text-warning me-2"></i>
+        CASB Admin Control Center
+    </h1>
+    <p class="opacity-75">
+        Monitor users, isolated files, and system activity logs
+    </p>
+</div>
+
+<!-- STATS -->
+<div class="row g-4 mb-5">
+    <div class="col-md-6">
+        <div class="glass-card text-center">
+            <i class="fas fa-users fa-3x text-info mb-3"></i>
+            <h2>{{ users_count }}</h2>
+            <p class="opacity-75">Total Registered Users</p>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="glass-card text-center">
+            <i class="fas fa-file-archive fa-3x text-success mb-3"></i>
+            <h2>{{ files_count }}</h2>
+            <p class="opacity-75">Total Stored Files (Isolated)</p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <!-- USERS -->
+    <div class="col-md-6">
+        <div class="glass-card">
+            <h5 class="mb-3">
+                <i class="fas fa-users me-2 text-info"></i>
+                Registered Users
+            </h5>
+
+            <div class="table-responsive">
+                <table class="table table-dark table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ user.username }}</td>
+                            <td class="text-muted small">{{ user.email }}</td>
+                            <td>
+                                {% if user.role == 'admin' %}
+                                    <span class="badge bg-danger">ADMIN</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">USER</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted">
+                                No users found
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILES -->
+    <div class="col-md-6">
+        <div class="glass-card">
+            <h5 class="mb-3">
+                <i class="fas fa-folder-open me-2 text-success"></i>
+                Stored Files (User Isolated)
+            </h5>
+
+            <div class="table-responsive">
+                <table class="table table-dark table-hover align-middle">
+                    <tbody>
+                        {% for file in files %}
+                        <tr>
+                            <td>{{ file }}</td>
+                            <td class="text-end">
+
+                                <a href="{{ url_for('download_file', filename=file.split('/')[-1]) }}"
+                                   class="btn btn-sm btn-outline-info me-2">
+                                    <i class="fas fa-download"></i>
+                                </a>
+
+                                <form method="POST"
+                                      action="{{ url_for('delete_file', filename=file.split('/')[-1]) }}"
+                                      style="display:inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm('Delete {{ file }}?')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="2" class="text-center text-muted">
+                                No files found
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ACTIVITY LOGS -->
+<div class="glass-card mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5>
+            <i class="fas fa-list me-2 text-warning"></i>
+            Activity Logs
+        </h5>
+
+        <!-- SEARCH BAR -->
+        <input type="text"
+               id="logSearch"
+               class="form-control w-25"
+               placeholder="Search logs...">
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle" id="logsTable">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                    <td>{{ log.user_email }}</td>
+                    <td>
+                        <span class="badge bg-info">
+                            {{ log.action }}
+                        </span>
+                    </td>
+                    <td>{{ log.details }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted">
+                        No activity recorded
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="text-center mt-5">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-light me-3">
+        Back to Dashboard
+    </a>
+    <a href="{{ url_for('logout') }}" class="btn btn-outline-danger">
+        Logout
+    </a>
+</div>
+
+<!-- SIMPLE JS SEARCH FILTER -->
+<script>
+document.getElementById("logSearch").addEventListener("keyup", function() {
+    let value = this.value.toLowerCase();
+    let rows = document.querySelectorAll("#logsTable tbody tr");
+
+    rows.forEach(function(row) {
+        row.style.display =
+            row.innerText.toLowerCase().includes(value) ? "" : "none";
+    });
+});
+</script>
+
+{% endblock %}

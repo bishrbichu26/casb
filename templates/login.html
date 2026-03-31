@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="glass-card text-light">
+
+            <div class="text-center mb-4">
+                <i class="fas fa-user-lock fa-3x text-info mb-3"></i>
+                <h2 class="fw-bold">Secure Login</h2>
+                <p class="text-light opacity-75">
+                    Access your CASB protected cloud environment
+                </p>
+            </div>
+
+            <form method="POST" action="{{ url_for('login') }}">
+
+                <!-- 🔐 REQUIRED CSRF TOKEN -->
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-4">
+                    <label class="form-label">Email Address</label>
+                    <input type="email"
+                           name="email"
+                           class="form-control form-control-lg bg-dark text-light border-0"
+                           placeholder="user@example.com"
+                           required>
+                </div>
+
+     <div class="mb-4">
+    <label class="form-label">Password</label>
+
+    <div class="input-group">
+        <input type="password"
+               id="password"
+               name="password"
+               class="form-control form-control-lg bg-dark text-light border-0"
+               placeholder="Enter your password"
+               required>
+
+        <span class="input-group-text bg-dark border-0 text-light"
+              onclick="togglePassword()"
+              style="cursor:pointer;">
+            <i class="fas fa-eye" id="toggleIcon"></i>
+        </span>
+    </div>
+
+    <div class="text-end mt-2">
+        <a href="{{ url_for('forgot_password') }}" class="text-warning">
+            Forgot Password?
+        </a>
+    </div>
+</div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
+                    <i class="fas fa-sign-in-alt me-2"></i>
+                    Login Securely
+                </button>
+
+            </form>
+
+            <div class="text-center mt-3">
+                <p class="mb-2">
+                    Don't have an account?
+                    <a href="{{ url_for('register') }}" class="text-info fw-bold">
+                        Create Account
+                    </a>
+                </p>
+            </div>
+
+        </div>
+    </div>
+</div>
+<script>
+
+function togglePassword() {
+
+    const password = document.getElementById("password");
+    const icon = document.getElementById("toggleIcon");
+
+    if (password.type === "password") {
+        password.type = "text";
+        icon.classList.remove("fa-eye");
+        icon.classList.add("fa-eye-slash");
+    } 
+    else {
+        password.type = "password";
+        icon.classList.remove("fa-eye-slash");
+        icon.classList.add("fa-eye");
+    }
+
+}
+
+</script>
+
+{% endblock %}

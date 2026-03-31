@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-12">
+
+            <!-- HEADER -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="mb-0">
+                    <i class="fas fa-folder-open me-2 text-primary"></i>
+                    My Secure Files
+                </h2>
+                <a href="{{ url_for('files') }}" class="btn btn-success">
+                    <i class="fas fa-cloud-upload-alt me-2"></i>
+                    Upload New File
+                </a>
+            </div>
+
+            {% if files %}
+                <div class="row g-3">
+
+                    {% for file in files %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-body">
+
+                                <!-- ✅ FIX HERE -->
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <h6 class="card-title mb-0 fw-bold text-truncate">
+                                        {{ file.filename if file.filename else file }}
+                                    </h6>
+
+                                    <span class="badge bg-info">
+                                        {{ (file.filename if file.filename else file).split('.')[-1].upper() }}
+                                    </span>
+                                </div>
+
+                                <small class="text-muted">
+                                    🔒 Encrypted & Secure Storage
+                                </small>
+
+                                <div class="d-grid gap-2 d-md-flex mt-3">
+
+                                    <!-- VIEW -->
+                                    <a href="{{ url_for('uploaded_file', filename=(file.filename if file.filename else file)) }}"
+                                       target="_blank"
+                                       class="btn btn-outline-primary btn-sm flex-fill">
+                                        <i class="fas fa-eye me-1"></i>
+                                        View
+                                    </a>
+
+                                    <!-- DOWNLOAD -->
+                                    <a href="{{ url_for('download_file', filename=(file.filename if file.filename else file)) }}"
+                                       class="btn btn-outline-success btn-sm flex-fill">
+                                        <i class="fas fa-download me-1"></i>
+                                        Download
+                                    </a>
+
+                                    <!-- DELETE -->
+                                    <form method="POST"
+                                          action="{{ url_for('delete_file', filename=(file.filename if file.filename else file)) }}"
+                                          class="flex-fill">
+
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                        <button type="submit"
+                                                class="btn btn-outline-danger btn-sm w-100"
+                                                onclick="return confirm('Delete this file?')">
+                                            <i class="fas fa-trash me-1"></i>
+                                            Delete
+                                        </button>
+                                    </form>
+
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="text-center py-5">
+                    <i class="fas fa-folder-open fa-5x text-muted mb-4"></i>
+                    <h4 class="text-muted">No files uploaded yet</h4>
+                    <p class="text-muted">
+                        Upload your first file to get started.
+                    </p>
+                    <a href="{{ url_for('files') }}" class="btn btn-primary btn-lg">
+                        Upload First File
+                    </a>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
